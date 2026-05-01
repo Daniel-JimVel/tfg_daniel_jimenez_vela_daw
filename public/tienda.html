@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda - Beyblade Liga Legacy</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <div id="sesionUsuario" class="sesion-usuario">
+            Cargando...
+        </div>
+        <h1 class="logo-header">
+            <a href="index.html">
+                <img src="/recursos/LogoLiga.png" alt="Beyblade Liga Legacy" class="logo-img">
+            </a>
+        </h1>
+        <nav class="menu-principal">
+            <a href="jugadores.html">Jugadores</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="tienda.html">Tienda</a>
+            <a href="perfil.html">Perfil</a>
+        </nav>
+    </div>
+</header>
+
+<nav class="subheader-tienda">
+    <button data-cat="blade">Blades</button>
+    <button data-cat="ratchet">Ratchets</button>
+    <button data-cat="bit">Bits</button>
+    <button data-cat="lanzador">Lanzadores</button>
+    <button data-cat="complemento">Complementos</button>
+</nav>
+
+<main class="tienda-main">
+    <h2 class="seccion-titulo">Tienda de Piezas</h2>
+    <input type="text" id="buscador" placeholder="Buscar pieza..." class="buscador">
+    <div class="grid-tienda" id="listaPiezas">
+        <p>Cargando piezas...</p>
+    </div>
+</main>
+
+<script>
+async function cargarSesion() {
+    const cont = document.getElementById("sesionUsuario");
+
+    try {
+        const res = await fetch('/api/chequear-sesion');
+        const data = await res.json();
+
+        if (!data.logueado) {
+            cont.innerHTML = `
+                <a href="registro.html">Registro</a>
+                <a href="login.html">Login</a>
+            `;
+            return;
+        }
+
+        const u = data.usuario;
+
+        cont.innerHTML = `
+            <a href="perfil.html">${u.nombre}</a>
+            <span class="puntos-x">⭐ ${u.puntos_x} X</span>
+        `;
+    } catch (err) {
+        cont.innerHTML = "Error";
+    }
+}
+
+function actualizarHeaderPuntos(nuevosPuntos) {
+    const span = document.querySelector(".puntos-x");
+    if (span) {
+        span.textContent = `⭐ ${nuevosPuntos} X`;
+    }
+}
+
+cargarSesion();
+</script>
+
+<script src="/js/tienda.js"></script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+        <img src="/recursos/logoDJV.png" alt="Logo DJV" class="footer-logo">
+        <p class="footer-text">
+            Esta web, desarrollada por Daniel Jiménez, tiene como objetivo fomentar una nueva forma de jugar para la comunidad de Beyblade X de una forma sana y divertida.
+        </p>
+    </div>
+</footer>
+
+</html>

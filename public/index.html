@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyblade Liga Legacy - Inicio</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <div id="sesionUsuario" class="sesion-usuario">
+            Cargando...
+        </div>
+        <h1 class="logo-header">
+            <a href="index.html">
+                <img src="/recursos/LogoLiga.png" alt="Beyblade Liga Legacy" class="logo-img">
+            </a>
+        </h1>
+        <nav class="menu-principal">
+            <a href="jugadores.html">Jugadores</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="tienda.html">Tienda</a>
+            <a href="perfil.html">Perfil</a>
+        </nav>
+    </div>
+</header>
+
+<main class="home">
+    <section class="hero">
+        <div class="hero-content">
+            <h2 class="hero-title">DOMINA LA ARENA</h2>
+            <p class="hero-subtitle">
+                Únete a la liga más competitiva de Beyblade X. Consigue victorias, mejora tu equipo,
+                escala en el ranking y conviértete en una leyenda.
+            </p>
+            <div class="hero-actions">
+                <a href="registro.html" class="btn-unete">ÚNETE A LA LIGA</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+async function cargarSesion() {
+    const cont = document.getElementById("sesionUsuario");
+
+    try {
+        const res = await fetch('/api/chequear-sesion');
+        const data = await res.json();
+
+        if (!data.logueado) {
+            cont.innerHTML = `
+                <a href="registro.html">Registro</a>
+                <a href="login.html">Login</a>
+            `;
+            return;
+        }
+
+        const u = data.usuario;
+
+        cont.innerHTML = `
+            <a href="perfil.html">${u.nombre}</a>
+            <span class="puntos-x">⭐ ${u.puntos_x} X</span>
+        `;
+    } catch (err) {
+        cont.innerHTML = "Error";
+    }
+}
+
+cargarSesion();
+</script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+        <img src="/recursos/logoDJV.png" alt="Logo DJV" class="footer-logo">
+        <p class="footer-text">
+            Esta web, desarrollada por Daniel Jiménez, tiene como objetivo fomentar una nueva forma de jugar para la comunidad de Beyblade X de una forma sana y divertida.
+        </p>
+    </div>
+</footer>
+
+</html>

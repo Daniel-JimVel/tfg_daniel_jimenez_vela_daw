@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Evento - Beyblade Liga Legacy</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <div id="sesionUsuario" class="sesion-usuario">
+            Cargando...
+        </div>
+        <h1 class="logo-header">
+            <a href="index.html">
+                <img src="/recursos/LogoLiga.png" alt="Beyblade Liga Legacy" class="logo-img">
+            </a>
+        </h1>
+        <nav class="menu-principal">
+            <a href="jugadores.html">Jugadores</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="tienda.html">Tienda</a>
+            <a href="perfil.html">Perfil</a>
+        </nav>
+    </div>
+</header>
+
+<main class="home">
+    <div class="evento-detalle glass-card">
+
+        <h2 id="evNombre">Cargando...</h2>
+        <p><strong>Fecha:</strong> <span id="evFecha"></span></p>
+        <p><strong>Hora:</strong> <span id="evHora"></span></p>
+        <p><strong>Ubicación:</strong> <span id="evLugar"></span></p>
+        <p><strong>Notas:</strong> <span id="evNotas"></span></p>
+        <p><strong>Estado:</strong> <span id="evEstado" class="estado-texto"></span></p>
+
+        <button id="btnAccion" class="btn-principal" style="margin-top: 15px;">
+            Cargando...
+        </button>
+
+        <hr class="edit-separador">
+
+        <h3>Inscritos</h3>
+        <ul id="listaInscritos" class="lista-inscritos">
+            <li>Cargando inscritos...</li>
+        </ul>
+
+        <div id="adminPanel" class="glass-card" style="margin-top: 30px; display:none;">
+            <h3>Editar Evento</h3>
+            <form id="formEditar" class="auth-form">
+                <input type="text" id="editNombre" class="auth-input" placeholder="Nombre" required>
+                <input type="date" id="editFecha" class="auth-input" required>
+                <input type="time" id="editHora" class="auth-input" required>
+                <input type="text" id="editLugar" class="auth-input" placeholder="Lugar" required>
+                <textarea id="editNotas" class="auth-input" placeholder="Notas"></textarea>
+                <label class="edit-label">Estado</label>
+                <select id="editEstado" class="auth-input">
+                    <option value="Abierto">Abierto</option>
+                    <option value="En Proceso">En Proceso</option>
+                    <option value="Finalizado">Finalizado</option>
+                </select>
+                <button class="btn-principal" type="submit">Guardar Cambios</button>
+            </form>
+            <button id="btnEliminar" class="btn-danger" style="margin-top: 15px;">
+                Eliminar Evento
+            </button>
+        </div>
+
+        <div id="panelResultados" class="glass-card" style="margin-top: 30px; display:none;">
+            <h3>Resultados del Torneo</h3>
+            <p>Asigna posición y victorias a cada jugador inscrito.</p>
+            <div id="listaResultados"></div>
+            <button id="btnGuardarResultados" class="btn-principal" style="margin-top: 15px;">
+                Guardar Resultados
+            </button>
+        </div>
+
+    </div>
+</main>
+
+<script>
+async function cargarSesion() {
+    const cont = document.getElementById("sesionUsuario");
+
+    try {
+        const res = await fetch('/api/chequear-sesion');
+        const data = await res.json();
+
+        if (!data.logueado) {
+            cont.innerHTML = `
+                <a href="registro.html">Registro</a>
+                <a href="login.html">Login</a>
+            `;
+            return;
+        }
+
+        const u = data.usuario;
+
+        cont.innerHTML = `
+            <a href="perfil.html">${u.nombre}</a>
+            <span class="puntos-x">⭐ ${u.puntos_x} X</span>
+        `;
+    } catch (err) {
+        cont.innerHTML = "Error";
+    }
+}
+
+const params = new URLSearchParams(window.location.search);
+const eventoID = params.get("id");
+const modoAdmin = params.get("admin") === "1";
+
+async function cargarEvento() {
+    const res = await fetch(`/api/evento/${eventoID}`);
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert("Evento no encontrado");
+        window.location.href = "eventos.html";
+        return;
+    }
+
+    const ev = data.evento;
+
+    document.getElementById("evNombre").textContent = ev.nombre;
+    document.getElementById("evFecha").textContent = new Date(ev.fecha).toLocaleDateString("es-ES");
+    document.getElementById("evHora").textContent = ev.hora;
+    document.getElementById("evLugar").textContent = ev.lugar;
+    document.getElementById("evNotas").textContent = ev.notas || "—";
+    document.getElementById("evEstado").textContent = ev.estado;
+
+    cargarBotonAccion(ev.estado);
+
+    if (modoAdmin) cargarModoAdmin(ev);
+}
+
+async function cargarInscritos() {
+    const res = await fetch(`/api/inscritos/${eventoID}`);
+    const data = await res.json();
+
+    const lista = document.getElementById("listaInscritos");
+
+    if (!data.ok) {
+        lista.innerHTML = "<li>Error al cargar inscritos</li>";
+        return;
+    }
+
+    if (data.inscritos.length === 0) {
+        lista.innerHTML = "<li>No hay inscritos aún</li>";
+        return;
+    }
+
+    lista.innerHTML = "";
+
+    data.inscritos.forEach(j => {
+        lista.innerHTML += `<li>${j.nombre} — ${j.puntos_liga} pts</li>`;
+    });
+}
+
+async function cargarBotonAccion(estado) {
+    const btn = document.getElementById("btnAccion");
+    const sesion = await fetch("/api/chequear-sesion").then(r => r.json());
+
+    if (!sesion.logueado) {
+        btn.textContent = "Inicia sesión para inscribirte";
+        btn.onclick = () => window.location.href = "login.html";
+        return;
+    }
+
+    const usuarioID = sesion.usuario.id;
+    const inscritos = await fetch(`/api/inscritos/${eventoID}`).then(r => r.json());
+    const yaInscrito = inscritos.inscritos.some(i => i.id === usuarioID);
+
+    if (estado === "Finalizado") {
+        btn.textContent = "Evento Finalizado";
+        btn.disabled = true;
+        return;
+    }
+
+    if (estado === "En Proceso") {
+        btn.textContent = "Evento en Proceso";
+        btn.disabled = true;
+        return;
+    }
+
+    if (yaInscrito) {
+        btn.textContent = "Cancelar Inscripción";
+        btn.onclick = cancelarInscripcion;
+    } else {
+        btn.textContent = "Inscribirme";
+        btn.onclick = inscribirse;
+    }
+}
+
+async function inscribirse() {
+    const res = await fetch('/api/inscribirse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ evento_id: eventoID })
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert(data.mensaje);
+        return;
+    }
+
+    alert("Inscripción realizada");
+    cargarEvento();
+    cargarInscritos();
+}
+
+async function cancelarInscripcion() {
+    const res = await fetch('/api/cancelar-inscripcion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ evento_id: eventoID })
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert(data.mensaje);
+        return;
+    }
+
+    alert("Inscripción cancelada");
+    cargarEvento();
+    cargarInscritos();
+}
+
+async function cargarModoAdmin(ev) {
+    const sesion = await fetch("/api/chequear-sesion").then(r => r.json());
+    if (!sesion.logueado || !sesion.usuario.es_admin) return;
+
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("editNombre").value = ev.nombre;
+    document.getElementById("editFecha").value = ev.fecha;
+    document.getElementById("editHora").value = ev.hora;
+    document.getElementById("editLugar").value = ev.lugar;
+    document.getElementById("editNotas").value = ev.notas || "";
+    document.getElementById("editEstado").value = ev.estado;
+
+    document.getElementById("formEditar").onsubmit = guardarCambios;
+    document.getElementById("btnEliminar").onclick = eliminarEvento;
+
+    cargarPanelResultados();
+}
+
+async function guardarCambios(e) {
+    e.preventDefault();
+
+    const datos = {
+        id: eventoID,
+        nombre: document.getElementById("editNombre").value,
+        fecha: document.getElementById("editFecha").value,
+        hora: document.getElementById("editHora").value,
+        lugar: document.getElementById("editLugar").value,
+        notas: document.getElementById("editNotas").value,
+        estado: document.getElementById("editEstado").value
+    };
+
+    const res = await fetch('/api/admin/editar-evento', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert(data.mensaje);
+        return;
+    }
+
+    alert("Evento actualizado");
+    cargarEvento();
+}
+
+async function eliminarEvento() {
+    if (!confirm("¿Seguro que quieres eliminar este evento?")) return;
+
+    const res = await fetch('/api/admin/eliminar-evento', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: eventoID })
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert(data.mensaje);
+        return;
+    }
+
+    alert("Evento eliminado");
+    window.location.href = "admin-eventos.html";
+}
+
+async function cargarPanelResultados() {
+    const sesion = await fetch("/api/chequear-sesion").then(r => r.json());
+    if (!sesion.logueado || !sesion.usuario.es_admin) return;
+
+    const inscritos = await fetch(`/api/inscritos/${eventoID}`).then(r => r.json());
+
+    const cont = document.getElementById("listaResultados");
+    const panel = document.getElementById("panelResultados");
+
+    if (inscritos.inscritos.length === 0) {
+        cont.innerHTML = "<p>No hay inscritos</p>";
+        panel.style.display = "block";
+        return;
+    }
+
+    panel.style.display = "block";
+    cont.innerHTML = "";
+
+    inscritos.inscritos.forEach(j => {
+        cont.innerHTML += `
+            <div class="resultado-item">
+                <strong>${j.nombre}</strong><br>
+                Posición:
+                <select class="posicion" data-id="${j.id}">
+                    <option value="">—</option>
+                    <option value="1">1º</option>
+                    <option value="2">2º</option>
+                    <option value="3">3º</option>
+                    <option value="4">4º</option>
+                </select>
+                Victorias:
+                <input type="number" class="victorias" data-id="${j.id}" min="0" value="0">
+            </div>
+            <hr>
+        `;
+    });
+}
+
+document.getElementById("btnGuardarResultados").onclick = async () => {
+    const posiciones = document.querySelectorAll(".posicion");
+    const victorias = document.querySelectorAll(".victorias");
+    const resultados = [];
+
+    posiciones.forEach((p, i) => {
+        resultados.push({
+            usuario_id: p.dataset.id,
+            posicion: p.value ? parseInt(p.value) : null,
+            victorias: victorias[i].value ? parseInt(victorias[i].value) : 0
+        });
+    });
+
+    const res = await fetch('/api/admin/guardar-resultados', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ evento_id: eventoID, resultados })
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert(data.mensaje);
+        return;
+    }
+
+    alert("Resultados guardados correctamente");
+    cargarInscritos();
+};
+
+cargarSesion();
+cargarEvento();
+cargarInscritos();
+</script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+        <img src="/recursos/logoDJV.png" alt="Logo DJV" class="footer-logo">
+        <p class="footer-text">
+            Esta web, desarrollada por Daniel Jiménez, tiene como objetivo fomentar una nueva forma de jugar para la comunidad de Beyblade X de una forma sana y divertida.
+        </p>
+    </div>
+</footer>
+
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - Beyblade Liga Legacy</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <div id="sesionUsuario" class="sesion-usuario">
+            Cargando...
+        </div>
+        <h1 class="logo-header">
+            <a href="index.html">
+                <img src="/recursos/LogoLiga.png" alt="Beyblade Liga Legacy" class="logo-img">
+            </a>
+        </h1>
+        <nav class="menu-principal">
+            <a href="jugadores.html">Jugadores</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="tienda.html">Tienda</a>
+            <a href="perfil.html">Perfil</a>
+        </nav>
+    </div>
+</header>
+
+<main class="perfil-main">
+
+    <section class="perfil-info">
+        <h2>Mi Perfil</h2>
+        <div class="perfil-datos">
+            <p><strong>Nombre:</strong> <span id="perfilNombre">--</span></p>
+            <p><strong>Puntos X:</strong> <span id="perfilPuntosX">--</span></p>
+            <p><strong>Puntos Liga:</strong> <span id="perfilPuntosLiga">--</span></p>
+            <p><strong>Ranking:</strong> <span id="perfilRanking">--</span></p>
+        </div>
+        <button id="btnCerrarSesion" class="btn-danger" style="margin-top: 15px;">
+            Cerrar Sesión
+        </button>
+    </section>
+
+    <section class="beyblade-activo">
+        <h2>Beyblade Activo</h2>
+        <div class="beyblade-container">
+
+            <div class="beyblade-selectores">
+                <div class="selector-grupo">
+                    <button class="selector-btn" data-tipo="blade">Blade</button>
+                    <div class="selector-lista oculto" id="listaBlade"></div>
+                </div>
+                <div class="selector-grupo">
+                    <button class="selector-btn" data-tipo="ratchet">Ratchet</button>
+                    <div class="selector-lista oculto" id="listaRatchet"></div>
+                </div>
+                <div class="selector-grupo">
+                    <button class="selector-btn" data-tipo="bit">Bit</button>
+                    <div class="selector-lista oculto" id="listaBit"></div>
+                </div>
+                <div class="selector-grupo">
+                    <button class="selector-btn" data-tipo="lanzador">Lanzador</button>
+                    <div class="selector-lista oculto" id="listaLanzador"></div>
+                </div>
+                <div class="selector-grupo">
+                    <button class="selector-btn" data-tipo="complemento1">Complemento 1</button>
+                    <div class="selector-lista oculto" id="listaComplemento1"></div>
+                </div>
+                <div class="selector-grupo">
+                    <button class="selector-btn" data-tipo="complemento2">Complemento 2</button>
+                    <div class="selector-lista oculto" id="listaComplemento2"></div>
+                </div>
+            </div>
+
+            <div class="beyblade-preview">
+                <h3>Combinación seleccionada</h3>
+                <div class="preview-item">
+                    <p><strong>Blade:</strong> <span id="previewBladeNombre">--</span></p>
+                    <img id="previewBladeImg" class="preview-img" src="">
+                </div>
+                <div class="preview-item">
+                    <p><strong>Ratchet:</strong> <span id="previewRatchetNombre">--</span></p>
+                    <img id="previewRatchetImg" class="preview-img" src="">
+                </div>
+                <div class="preview-item">
+                    <p><strong>Bit:</strong> <span id="previewBitNombre">--</span></p>
+                    <img id="previewBitImg" class="preview-img" src="">
+                </div>
+                <div class="preview-item">
+                    <p><strong>Lanzador:</strong> <span id="previewLanzadorNombre">--</span></p>
+                    <img id="previewLanzadorImg" class="preview-img" src="">
+                </div>
+                <div class="preview-item">
+                    <p><strong>Complemento 1:</strong> <span id="previewComplemento1Nombre">--</span></p>
+                    <img id="previewComplemento1Img" class="preview-img" src="">
+                </div>
+                <div class="preview-item">
+                    <p><strong>Complemento 2:</strong> <span id="previewComplemento2Nombre">--</span></p>
+                    <img id="previewComplemento2Img" class="preview-img" src="">
+                </div>
+            </div>
+
+        </div>
+        <div class="guardar-contenedor">
+            <button id="btnGuardarActivo" class="btn-guardar">Guardar Beyblade Activo</button>
+        </div>
+    </section>
+
+</main>
+
+<script>
+async function cargarSesion() {
+    const cont = document.getElementById("sesionUsuario");
+
+    try {
+        const res = await fetch('/api/chequear-sesion');
+        const data = await res.json();
+
+        if (!data.logueado) {
+            cont.innerHTML = `
+                <a href="registro.html">Registro</a>
+                <a href="login.html">Login</a>
+            `;
+            return;
+        }
+
+        const u = data.usuario;
+
+        cont.innerHTML = `
+            <a href="perfil.html">${u.nombre}</a>
+            <span class="puntos-x">⭐ ${u.puntos_x} X</span>
+        `;
+    } catch (err) {
+        cont.innerHTML = "Error";
+    }
+}
+
+cargarSesion();
+</script>
+
+<script src="/js/perfil.js"></script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+        <img src="/recursos/logoDJV.png" alt="Logo DJV" class="footer-logo">
+        <p class="footer-text">
+            Esta web, desarrollada por Daniel Jiménez, tiene como objetivo fomentar una nueva forma de jugar para la comunidad de Beyblade X de una forma sana y divertida.
+        </p>
+    </div>
+</footer>
+
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Beyblade Liga Legacy</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+
+        <!-- NUEVO BLOQUE DE SESIÓN -->
+        <div id="sesionUsuario" class="sesion-usuario">
+            Cargando...
+        </div>
+
+        <h1 class="logo-header">
+            <a href="index.html">
+                <img src="/recursos/LogoLiga.png" alt="Beyblade Liga Legacy" class="logo-img">
+            </a>
+        </h1>
+
+        <nav class="menu-principal">
+            <a href="jugadores.html">Jugadores</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="tienda.html">Tienda</a>
+            <a href="perfil.html">Perfil</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="registro-wrapper">
+    <h2>Crear Cuenta</h2>
+
+    <div id="mensajeError" class="auth-error"></div>
+
+    <form id="formRegistro">
+        <input type="text" name="nombre" class="auth-input" placeholder="Nombre" required>
+        <input type="email" name="email" class="auth-input" placeholder="Email" required>
+        <input type="password" name="password" class="auth-input" placeholder="Contraseña" required>
+
+        <button class="btn-registrarse" type="submit">Registrarse</button>
+    </form>
+</div>
+
+</main>
+
+<script src="/js/registro.js"></script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+        <img src="/recursos/logoDJV.png" alt="Logo DJV" class="footer-logo">
+
+        <p class="footer-text">
+            Esta web, desarrollada por Daniel Jiménez, tiene como objetivo fomentar una nueva forma de jugar para la comunidad de Beyblade X de una forma sana y divertida.
+        </p>
+    </div>
+</footer>
+
+</html>

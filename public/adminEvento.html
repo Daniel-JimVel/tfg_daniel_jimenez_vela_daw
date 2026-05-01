@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Eventos</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <div id="sesionUsuario" class="sesion-usuario">
+            Cargando...
+        </div>
+        <h1 class="logo-header">
+            <a href="index.html">
+                <img src="/recursos/LogoLiga.png" alt="Beyblade Liga Legacy" class="logo-img">
+            </a>
+        </h1>
+        <nav class="menu-principal">
+            <a href="jugadores.html">Jugadores</a>
+            <a href="eventos.html">Eventos</a>
+            <a href="tienda.html">Tienda</a>
+            <a href="perfil.html">Perfil</a>
+        </nav>
+    </div>
+</header>
+
+<main class="home">
+
+    <h2 class="seccion-titulo">Panel de Administración de Eventos</h2>
+
+    <div class="glass-card" style="margin-bottom: 30px;">
+        <h3>Crear Nuevo Evento</h3>
+        <form id="formCrear" class="auth-form">
+            <input type="text" name="nombre" class="auth-input" placeholder="Nombre del evento" required>
+            <input type="date" name="fecha" class="auth-input" required>
+            <input type="time" name="hora" class="auth-input" required>
+            <input type="text" name="lugar" class="auth-input" placeholder="Lugar" required>
+            <textarea name="notas" class="auth-input" placeholder="Notas (opcional)"></textarea>
+            <button class="btn-principal" type="submit">Crear Evento</button>
+        </form>
+    </div>
+
+    <div class="glass-card">
+        <h3>Eventos Existentes</h3>
+        <div id="listaEventos">
+            <p>Cargando eventos...</p>
+        </div>
+    </div>
+
+</main>
+
+<script>
+async function cargarSesion() {
+    const cont = document.getElementById("sesionUsuario");
+
+    try {
+        const res = await fetch('/api/chequear-sesion');
+        const data = await res.json();
+
+        if (!data.logueado) {
+            cont.innerHTML = `
+                <a href="registro.html">Registro</a>
+                <a href="login.html">Login</a>
+            `;
+            return;
+        }
+
+        const u = data.usuario;
+
+        cont.innerHTML = `
+            <a href="perfil.html">${u.nombre}</a>
+            <span class="puntos-x">⭐ ${u.puntos_x} X</span>
+        `;
+    } catch (err) {
+        cont.innerHTML = "Error";
+    }
+}
+
+async function comprobarAdmin() {
+    const res = await fetch('/api/chequear-sesion');
+    const data = await res.json();
+
+    if (!data.logueado || !data.usuario.es_admin) {
+        alert("No tienes permiso para acceder aquí");
+        window.location.href = "index.html";
+    }
+}
+
+document.getElementById("formCrear").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const form = e.target;
+    const datos = {
+        nombre: form.nombre.value,
+        fecha: form.fecha.value,
+        hora: form.hora.value,
+        lugar: form.lugar.value,
+        notas: form.notas.value
+    };
+
+    const res = await fetch('/api/admin/crear-evento', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert(data.mensaje);
+        return;
+    }
+
+    alert("Evento creado");
+    form.reset();
+    cargarEventos();
+});
+
+async function cargarEventos() {
+    const res = await fetch('/api/eventos');
+    const data = await res.json();
+
+    const cont = document.getElementById("listaEventos");
+
+    if (!data.ok) {
+        cont.innerHTML = "<p>Error al cargar eventos</p>";
+        return;
+    }
+
+    if (data.eventos.length === 0) {
+        cont.innerHTML = "<p>No hay eventos creados</p>";
+        return;
+    }
+
+    cont.innerHTML = "";
+
+    data.eventos.forEach(ev => {
+        cont.innerHTML += `
+            <div class="evento-card" style="margin-bottom: 15px;">
+                <h4>${ev.nombre}</h4>
+                <p>${new Date(ev.fecha).toLocaleDateString("es-ES")} — ${ev.hora}</p>
+                <p>${ev.lugar}</p>
+                <p>Estado: <strong>${ev.estado}</strong></p>
+                <button class="btn-principal" onclick="editar(${ev.id})">Editar</button>
+                <button class="btn-eliminarEvento" onclick="eliminar(${ev.id})">Eliminar</button>
+            </div>
+        `;
+    });
+}
+
+function editar(id) {
+    window.location.href = `evento.html?id=${id}&admin=1`;
+}
+
+async function eliminar(id) {
+    if (!confirm("¿Seguro que quieres eliminar este evento?")) return;
+
+    const res = await fetch('/api/admin/eliminar-evento', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+    });
+
+    const data = await res.json();
+
+    if (!data.ok) {
+        alert(data.mensaje);
+        return;
+    }
+
+    alert("Evento eliminado");
+    cargarEventos();
+}
+
+cargarSesion();
+comprobarAdmin();
+cargarEventos();
+</script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+        <img src="/recursos/logoDJV.png" alt="Logo DJV" class="footer-logo">
+        <p class="footer-text">
+            Esta web, desarrollada por Daniel Jiménez, tiene como objetivo fomentar una nueva forma de jugar para la comunidad de Beyblade X de una forma sana y divertida.
+        </p>
+    </div>
+</footer>
+
+</html>
